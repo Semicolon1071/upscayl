@@ -1,7 +1,7 @@
-import prepareNext from "electron-next";
+import { prepareRenderer, registerProtocolHandlers } from "./prepare-renderer";
 import { autoUpdater } from "electron-updater";
 import log from "electron-log";
-import { app, ipcMain, protocol } from "electron";
+import { app, ipcMain } from "electron";
 import { ELECTRON_COMMANDS } from "../common/electron-commands";
 import logit from "./utils/logit";
 import openFolder from "./commands/open-folder";
@@ -20,31 +20,14 @@ import autoUpdate from "./commands/auto-update";
 import { FEATURE_FLAGS } from "../common/feature-flags";
 import settings from "electron-settings";
 import pasteImage from "./commands/paste-image";
-import path from "path";
 
 // INITIALIZATION
 log.initialize({ preload: true });
 
 app.on("ready", async () => {
-  await prepareNext("./renderer");
-
-  app.whenReady().then(() => {
-    protocol.registerFileProtocol("file", (request, callback) => {
-      const pathname = decodeURI(request.url.replace("file:///", ""));
-      callback(pathname);
-    });
-    protocol.registerFileProtocol("public", (request, callback) => {
-      const filePath = decodeURI(request.url.replace("public:///", ""));
-      const asarPath = path.join(
-        app.getAppPath(),
-        "renderer",
-        process.env.NODE_ENV === "development" ? "public" : "out",
-        filePath,
-      );
-      callback(asarPath);
-    });
-    logit("🚃 App Path: ", app.getAppPath());
-  });
+  await prepareRenderer();
+  registerProtocolHandlers();
+  logit("🚃 App Path: ", app.getAppPath());
 
   createMainWindow();
 

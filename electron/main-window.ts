@@ -4,7 +4,6 @@ import { join } from "path";
 import { ELECTRON_COMMANDS } from "../common/electron-commands";
 import { fetchLocalStorage } from "./utils/config-variables";
 import electronIsDev from "electron-is-dev";
-import { format } from "url";
 import { autoUpdater } from "electron-updater";
 
 let mainWindow: BrowserWindow | undefined;
@@ -32,11 +31,7 @@ const createMainWindow = () => {
 
   const url = electronIsDev
     ? "http://localhost:8000"
-    : format({
-        pathname: join(__dirname, "../../renderer/out/index.html"),
-        protocol: "file:",
-        slashes: true,
-      });
+    : "app://./index.html";
 
   mainWindow.loadURL(url);
 
